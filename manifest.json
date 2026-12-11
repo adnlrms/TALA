@@ -1,0 +1,11 @@
+{
+  "name": "LR Inventory - Learning Resources Inventory System",
+  "short_name": "LR Inventory",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#0d2b45",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

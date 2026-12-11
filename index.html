@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LR Inventory · Learning Resources Inventory System</title>
+  <meta name="theme-color" content="#0d2b45" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="login" class="login hidden">
+    <div class="login-art">
+      <div class="login-art-inner">
+        <div class="brand-mark big">LR</div>
+        <h1 id="loginTitle">LR Inventory</h1>
+        <p id="loginSub">Learning Resources Inventory System</p>
+        <ul class="login-points">
+          <li>Every school's learning resources in one place</li>
+          <li>Snap a photo or scan a barcode to add items</li>
+          <li>Division-wide dashboard and school map</li>
+        </ul>
+      </div>
+    </div>
+    <div class="login-panel">
+      <form id="loginForm" class="login-card" autocomplete="on">
+        <div class="eyebrow" id="loginDivision">Schools Division</div>
+        <h2>Sign in</h2>
+        <p class="muted">Use the account issued by the Division LRMS. School accounts use the School ID as username.</p>
+        <label>Username<input name="username" autocomplete="username" required /></label>
+        <label>Password
+          <div class="pw"><input name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" aria-label="Show password">Show</button></div>
+        </label>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <p class="login-err" id="loginErr"></p>
+        <p class="tiny muted" id="loginCredit"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <section id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark">LR</div>
+        <div><strong id="sideTitle">LR Inventory</strong><span id="sideSub">SDO</span></div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">
+        <div class="me" id="meBox"></div>
+        <button class="btn ghost-light block" id="btnLogout">Sign out</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <div class="crumb"><span id="pageTitle">Dashboard</span><small id="pageSub"></small></div>
+        <div class="top-actions" id="topActions"></div>
+      </header>
+      <div id="view" class="view"></div>
+      <footer class="foot tiny muted" id="footCredit"></footer>
+    </main>
+  </section>
+
+  <div id="boot" class="boot"><div class="spinner"></div></div>
+  <div id="modalRoot"></div>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
