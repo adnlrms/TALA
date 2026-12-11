@@ -1,109 +1,144 @@
-# LR Inventory — Learning Resources Inventory System
+# TALA — Tracking and Administration of Learning Assets
+**Learning Resource Inventory System** · *Every Resource. Accounted For.*
 
-Division-wide inventory of learning resources for the **Schools Division of Agusan del Norte (LRMS)**.
+*Tala* means "record" or "star" in Filipino: a reliable record of every learning resource entrusted to schools.
 
-- **Frontend:** static site hosted on **GitHub Pages** (`frontend/`)
-- **Backend:** **Google Apps Script** web app (`backend/Code.gs`)
-- **Database:** **Google Sheets** (tabs: Users, Schools, Resources, Logs, Settings)
-- **Photos:** **Google Drive** folder `LRIS - Resource Images` (one subfolder per school)
+TALA is a centralized platform for inventorying and monitoring learning resources, instructional materials, equipment, and other assets managed by the LRMS of the **Schools Division of Agusan del Norte**.
 
----
-
-## Features
-
-| Area | What it does |
+| Part | Technology |
 |---|---|
-| **Roles** | 1 Super Admin · up to 3 Admins (division level) · 1 account per school (200+ schools) |
-| **Inventory** | Add/edit/delete resources. Fields: type, learning area, grade level, curriculum, ISBN/code, publisher, source/funding, year acquired, total copies, serviceable/unserviceable, storage location, remarks |
-| **Photos & scanning** | Take photos with the phone camera or upload images (up to 4, compressed automatically). Scan an ISBN barcode or QR code with the camera (or from a photo). An ISBN also fills in the title and publisher from Open Library when it has a record |
-| **Data map** | Leaflet map (street + satellite). Each school is colour-coded: meets the target, below target, no inventory yet, or no enrollment data. Circle size shows copies on hand. Set coordinates by typing them, clicking the map, dragging the pin, or using the device's GPS |
-| **Dashboard** | KPIs (schools reporting, titles, copies, serviceable %, resources per learner, schools mapped). Charts by type, condition, learning area, grade, source and curriculum. **Grade × Learning-area coverage heatmap** (empty cells are gaps). District table, non-reporting schools, lowest ratios, recent additions. District filter. Print-friendly |
-| **Schools** | Add one at a time or **bulk import from CSV** (creates school accounts automatically). Filter schools with missing coordinates or no account |
-| **Accounts** | Create admins and school accounts, reset passwords (temporary password + forced change), activate/deactivate, "create missing school accounts" in one click |
-| **Lists & Settings** | Edit the dropdown lists (types, learning areas, grade levels, sources, curriculum, levels, districts) without touching code |
-| **Exports** | Inventory, schools, district summary and activity log as CSV (opens in Excel or Google Sheets) |
-| **Security** | Salted SHA-256 password hashes, 6-hour sessions, lockout after 5 failed logins, role checks on every backend action, activity log |
-| **Devices** | Responsive for phones, tablets and desktops. Can be installed as an app (PWA manifest) |
-
-**What each role can do**
-
-| | Super Admin | Admin (max 3) | School (1 per school) |
-|---|---|---|---|
-| View all schools / division dashboard | ✅ | ✅ | own school only |
-| Add/edit inventory | all schools | all schools | own school |
-| Add / import / edit schools | ✅ | ✅ | edit own profile (enrollment, head, contact, coordinates) |
-| Delete schools | ✅ | — | — |
-| Manage Admin accounts | ✅ | — | — |
-| Manage School accounts | ✅ | ✅ | — |
-| Edit lists, view the activity log | ✅ | ✅ | — |
+| Frontend | Static site on **GitHub Pages** (`frontend/`) |
+| Backend | **Google Apps Script** web app (`backend/Code.gs`) |
+| Database | **Google Sheets** (tabs: Users, Schools, Resources, Registry, Transactions, Logs, Settings) |
+| Photos & backgrounds | **Google Drive** folder `TALA - Images` |
 
 ---
 
-## Deployment (about 15 minutes)
+## Modules
 
-### Step 1: Backend (Google Sheets + Apps Script)
-1. Using the division's LRMS Google account, create a new **Google Sheet** named `LRIS Database`.
-2. Open **Extensions → Apps Script**. Delete the sample code and paste the full contents of `backend/Code.gs`. Save.
-3. *(Optional)* In the `CONFIG` block at the top, change `SUPERADMIN_PASSWORD` and `DEFAULT_SCHOOL_PASSWORD`.
-4. In the function dropdown, choose **`setup`** and click **Run**. Authorize when asked (Sheets + Drive).
-   This creates the tabs, the default lists, the image folder, and the Super Admin account:
-   - username: `superadmin`
-   - password: `ChangeMe@2026` (you must change it at first sign-in)
-5. Click **Deploy → New deployment → ⚙ → Web app**
-   - Description: `LRIS v1`
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   - Click **Deploy** and copy the **Web app URL** (it ends with `/exec`).
+| Module | What it does |
+|---|---|
+| **Dashboard** | Inventory overview, statistics and **alerts**: overdue loans, unserviceable items, items due for physical count, schools not reporting, schools without map coordinates. Charts by type, category, condition, source, learning area and grade. Grade × learning-area coverage heatmap. District table and transaction activity. **Fits phones, tablets and desktops.** |
+| **School Map** | Map of schools, colour-coded by status, with each school's stock figures. |
+| **Resource Registry** | Division **masterlist** of learning resources and equipment. Shows how many schools hold each item. Doubles as the **digital learning resource directory**: add a link to a digital copy, then filter "Digital resource directory". Schools pick from it when encoding inventory. |
+| **School Inventory** | Resource records per school. Covers photos, ISBN and barcode scanning, property/serial numbers, quantity, serviceable/unserviceable, on-loan and available counts, and location. |
+| **Issuance & Transfers** | **Borrowing**, **Issuance** (e.g., to learners for the school year), **Returns** (partial, damaged, lost), **Transfers** to another school, **Receipts/Deliveries**, and **Disposal/Write-off**. Every transaction updates stock automatically. Overdue loans are flagged. |
+| **QR Inventory** | Every registered item gets its own QR code (`TALA:<ItemID>`). **Print 2 × 2 in labels**: 15 per A4 sheet, one per item or one per copy, with the item name, ID and school. TALA offers to print the label right after you register an item. **Inventory check**: the inventory team scans labels one after another with a phone camera, sees each item's details and stock, and marks it **In order**, **Damaged** or **For disposal** (also *Repaired*, *Remove from disposal list*, *Physical count*). Export the session checklist to Excel. |
+| **Inventory Reports** | Printable reports (Print / Save as PDF, or Excel) with the division header and signatories. |
+| **Audit Trail** | Transaction history and user activities, filterable by user, action, school and date. Schools see their own school's trail. |
+| **Settings** | **Branding** (Super Admin): login page and side panel backgrounds from a **Google Drive link** or an upload, with an adjustable overlay. Also: dropdown lists, report header lines and report signatories. |
 
-> "Anyone" only makes the URL reachable. Every action except login still needs a valid session token, and all data stays in your private Sheet.
+### Reports
+| Report | Super Admin / Admin | School |
+|---|---|---|
+| Division Inventory Summary (per district, by category and by type) | ✅ | — |
+| District Inventory Report (per school) | ✅ | — |
+| School Inventory Report (itemized, grouped by category, with signatories) | any school | own school |
+| Physical Count Sheet (worksheet for annual inventory) | any school | own school |
+| Coverage by Grade & Learning Area | division / district / school | own school |
+| Unserviceable & For Disposal | division / district / school | own school |
+| Issuance, Borrowing & Transfers (by date range and type) | division / district / school | own school |
+| Outstanding & Overdue Loans | division / district / school | own school |
+| Reporting & Data Compliance | ✅ | — |
 
-### Step 2: Frontend (GitHub Pages)
-1. Open `frontend/config.js` and paste the Web app URL into `API_URL`. You can also change the app name, division, map center and the resources-per-learner target here.
-2. Create a GitHub repository (for example `adnlrms/lr-inventory`) and upload the **contents of the `frontend/` folder** to the repository root (`index.html` must be at the top level).
-3. In the repository, go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**, choose branch `main` and folder `/ (root)`, then **Save**.
-4. After about a minute the site is live at `https://<your-account>.github.io/<repo>/`.
+### Roles
+| | Super Admin (1) | Admin (max 3) | School (1 per school) |
+|---|---|---|---|
+| Dashboard, map, reports | whole division | whole division | own school |
+| Inventory and transactions | all schools | all schools | own school (can transfer to other schools) |
+| Resource Registry | manage | manage | view and add to own inventory |
+| Schools | add, import, edit, delete | add, import, edit | edit own profile (enrollment, head, contact, location) |
+| Accounts | admins and schools | schools | — |
+| Settings: lists and signatories | ✅ | ✅ | — |
+| Settings: branding (backgrounds) | ✅ | — | — |
+| Audit trail | everything | everything | own school |
 
-### Step 3: First use
+---
+
+## Deployment
+
+### 1. Backend (Google Sheets + Apps Script)
+1. With the LRMS Google account, create a Google Sheet named `TALA Database`.
+2. Open **Extensions → Apps Script**, replace the sample code with all of `backend/Code.gs`, and save.
+4. Select **`setup`** and click **Run**. Authorize when asked. This creates all tabs, the default lists and the Super Admin:
+   **username** `superadmin`, plus a **random one-time password** shown in the **Execution log**. Sign in right away; you must set your own password.
+5. Go to **Deploy → New deployment → Web app**. Set **Execute as: Me** and **Who has access: Anyone**, then **Deploy**. Copy the URL ending in `/exec`.
+
+### 2. Frontend (GitHub Pages)
+1. Paste the URL into `API_URL` in `frontend/config.js`.
+2. Upload the **contents** of `frontend/` to the root of a GitHub repository (`index.html` at the top level).
+3. Go to **Settings → Pages → Deploy from a branch**, choose `main` and `/ (root)`, then **Save**. The site goes live at `https://<account>.github.io/<repo>/`.
+
+### 3. First use
 1. Sign in as `superadmin` and set a new password.
-2. **Schools → Import CSV**: download the template, fill in all your schools (School ID, name, district, level, enrollment, latitude, longitude, …), then import. Keep **Create a login account for each new school** ticked.
-   Each school's login is **username = School ID**, **password = `LRMS@2026`**, and they must change it at first sign-in.
-3. **Accounts → Add account**: create up to 3 Admins. Each gets a temporary password to hand over.
-4. Send the site link and their login details to the schools.
+2. **Schools → Import CSV**: import all schools from `templates/schools_template.csv`. School accounts are created automatically with **username = School ID** and a **random one-time password per school**. Download the list when it appears (it's shown only once) and send each school its own password privately. They must set a new password at first sign-in.
+3. **Accounts**: create up to 3 Admins.
+4. **Settings → Branding**: set the login and side panel backgrounds.
+5. **Settings → Report signatories**: enter the names for Prepared by, Reviewed by and Approved by.
+6. **Resource Registry**: add the common learning resources so schools can pick them.
+
+### Setting a background from Google Drive
+Upload the image to Drive → right-click → **Share** → General access: **Anyone with the link (Viewer)** → **Copy link** → paste it in **Settings → Branding** → **Save branding**. You can also use **Upload an image** to send a file directly. Use the overlay slider to keep the text readable.
 
 ---
 
 ## Updating the backend later
-After you change `Code.gs`: **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. The URL stays the same, so there's no need to touch the frontend.
+Paste the new `Code.gs`, run **`setup`** once (it safely adds any new columns or tabs and keeps your data), then go to **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. The URL stays the same.
 
-## Getting coordinates for schools
-- In Google Maps, right-click the school → click the numbers shown (e.g., `8.97451, 125.40873`) to copy them → paste them into the Latitude/Longitude columns.
-- Or have each school open **School Profile** and press **Use my current location** while on campus.
+## How the stock numbers work
+- **Total quantity** = serviceable + unserviceable.
+- **On loan** = copies out on open Borrowing/Issuance transactions.
+- **Available** = serviceable − on loan.
+- Borrow/Issue: on loan goes up. Return: on loan goes down; damaged copies become unserviceable; lost copies leave the total.
+- Transfer: copies leave this school and are added to the receiving school's matching record (or a new one is created there).
+- Receive: adds serviceable copies. Dispose: removes unserviceable copies first, and always requires a reason.
+- Inventory check: *Damaged* moves copies from serviceable to unserviceable. *For disposal* flags copies, taking unserviceable copies first and turning serviceable ones unserviceable if needed. Flags are reviewed on the **Unserviceable & For Disposal** report; copies leave the inventory only when a **Disposal** transaction is recorded, and that uses flagged copies first. *Repaired* returns copies to service. Every marking is saved in the item's history and the audit trail.
+- Print QR labels at **100% / "Actual size"** so each label is exactly 2 × 2 inches.
+- Physical count: you enter what's actually on the shelf; copies on loan are added automatically. The date is recorded, and items not counted in 365 days are flagged.
 
-## Capacity notes
-- Google Sheets holds up to 10 million cells. With 21 columns that's roughly 450,000 resource rows, far more than 200+ schools will need.
-- Apps Script free quota: 20,000+ URL calls per day per account, and each request runs for at most 6 minutes. Bulk imports are sent in batches of 100.
-- Photos are compressed to roughly 150–300 KB. 15 GB of Drive (free) holds about 50,000 photos. Use a Google Workspace (DepEd) account for more space.
-- The dashboard is cached for 5 minutes and refreshes automatically after any change.
+## Printed reports
+Every report prints on A4 with the official **SDO Agusan del Norte letterhead**: the **header on the first page only**, and the **footer (address, hotlines, email, website, with the DepEd, Bagong Pilipinas and Division seals) on every page**, aligned left. The header and footer lines span the full page width in both portrait and landscape. Pages are numbered "Page X of Y", and table column headings repeat on each page. Excel copies start with the same letterhead lines.
+To change the letterhead, replace `frontend/assets/img/report-header.png` and `report-footer.png`. Don't include the horizontal lines in the images; TALA draws them.
+
+## Security
+See **SECURITY.md** for the full review. In short: random one-time passwords, server-enforced password change, instant session revocation, strong password hashing, formula-injection protection, photo access limited to TALA folders, a Content Security Policy, pinned library hashes and clickjacking protection. **Turn on 2-Step Verification for the Google account that owns TALA, and never share the database Sheet.**
+
+## Capacity and performance
+| Concern | How TALA handles it |
+|---|---|
+| **Lots of data** | A Google Sheet holds 10 million cells (about 300,000 inventory records). Resources and transactions are **cached per school**, so a school's screens never re-read the whole division's data. Saves update the cache directly, and single items are found with a one-row lookup. In a 30,000-item test, warm school screens did no full-sheet reads. |
+| **Lots of photos** | Photos are **compressed automatically** on the device before upload (max 1400 px, JPEG): a 4–8 MB phone photo becomes about 150–300 KB. They're stored in Google Drive, one folder per school, not in the Sheet. Thumbnails load directly from Drive. Storage depends on the owner account: about 15 GB on a free account (roughly 50,000+ photos), more on DepEd/Workspace accounts. |
+| **Many users at once** | Apps Script runs up to 30 requests at the same moment for the owner account. When Google is busy, TALA **retries automatically** (up to 6 times, with increasing waits) and shows "Retrying automatically…". Every save has a unique request ID, so a retried save is **never recorded twice**. Photos upload before the save queue, so the queue only holds the quick sheet update. |
+| **Division dashboard** | Shared by all admins and refreshed every 3 minutes. **Refresh** and all **reports** always use the latest data. School dashboards are always live. |
+
+Tips for deadline days: give each district its own encoding schedule. If TALA ever needs hundreds of people saving at the same second, the backend can move to a database service (e.g., Firebase or Supabase) without changing the screens.
 
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| "Unexpected server response" | The deployment access must be **Anyone**, and `API_URL` must be the `/exec` URL |
-| Changes in Code.gs not taking effect | Deploy a **New version** (see above) |
-| Photos don't show as thumbnails | Your domain may block public Drive links. The app automatically falls back to loading them through the backend, which is slower but works |
-| Camera / barcode scanner doesn't open | The site must be opened over **https** (GitHub Pages is), and camera permission must be allowed in the browser |
-| Super Admin locked out | In Apps Script, run **`resetSuperAdminPassword`** to restore the password in `CONFIG` |
+| "Unexpected server response" | Deployment access must be **Anyone**, and `API_URL` must be the `/exec` URL |
+| Changes in Code.gs not working | Run `setup`, then deploy a **New version** |
+| Background or photos don't show | Share the Drive file as **Anyone with the link**. If your domain blocks that, TALA loads images through the backend instead, which is slower |
+| Camera / QR scanner won't open | The site must use **https** (GitHub Pages does), and the camera must be allowed |
+| Super Admin locked out | In Apps Script, run **`resetSuperAdminPassword`**. A new one-time password appears in the Execution log |
 
-## File structure
+## Files
 ```
-backend/Code.gs            Apps Script backend (paste into the Sheet's Apps Script)
-frontend/index.html        App shell
-frontend/config.js         ← put your Web app URL here
-frontend/manifest.json     Install-as-app settings
-frontend/assets/app.js     Application logic
-frontend/assets/style.css  Styles
-frontend/assets/icon.svg   App icon
-templates/schools_template.csv  Template for bulk school import
+backend/Code.gs                 Apps Script backend
+frontend/index.html             App shell
+frontend/config.js              ← your Web app URL, names, tagline, map center, loan days
+frontend/manifest.json          Install-as-app settings
+frontend/assets/style.css       Styles
+frontend/assets/img/            TALA logo, app icons, report-header.png / report-footer.png (official letterhead)
+frontend/assets/js/theme.js     Theme + frame protection (runs first)
+frontend/assets/js/core.js      Shared: API, UI, branding, router, letterhead
+frontend/assets/js/main.js      Starts the app
+frontend/assets/js/dashboard.js Dashboard
+frontend/assets/js/inventory.js Resource Registry, School Inventory, item details, physical count
+frontend/assets/js/transactions.js  Issuance & Transfers, QR Inventory
+frontend/assets/js/reports.js   Inventory Reports
+frontend/assets/js/admin.js     Map, Schools, Accounts, Settings, Audit Trail
+templates/schools_template.csv  Bulk school import template
 ```
 
 ---
