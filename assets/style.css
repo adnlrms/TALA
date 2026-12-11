@@ -337,7 +337,18 @@ html[data-glass=off] .modal-bg{-webkit-backdrop-filter:none;backdrop-filter:none
 .photo-actions{display:flex;gap:8px;flex-wrap:wrap}
 .hint-box{background:var(--soft-blue);color:var(--t-blue);border-radius:16px;padding:11px 14px;font-size:13px}
 .warn-box{background:var(--soft-gold);color:var(--t-gold);border-radius:16px;padding:11px 14px;font-size:13px}
-.scanner{width:100%;border-radius:20px;overflow:hidden;background:#000;min-height:240px}
+.scanner{position:relative;width:100%;aspect-ratio:1/1;max-height:min(56vh,440px);border-radius:20px;overflow:hidden;background:#0b1430;contain:layout paint;isolation:isolate}
+/* the video only fills the fixed box: a tall phone camera stream can no longer resize the sheet */
+.scanner video{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;display:block}
+.scanner canvas,.scanner #qr-shaded-region,.scanner img[alt="Info icon"]{display:none!important}
+.scan-frame{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none}
+.scan-frame i{width:min(64%,64cqh,260px);aspect-ratio:1/1;border-radius:18px;box-shadow:0 0 0 100vmax rgba(5,12,34,.38);
+  background:linear-gradient(#fff,#fff) 0 0/26px 4px,linear-gradient(#fff,#fff) 0 0/4px 26px,linear-gradient(#fff,#fff) 100% 0/26px 4px,linear-gradient(#fff,#fff) 100% 0/4px 26px,
+  linear-gradient(#fff,#fff) 0 100%/26px 4px,linear-gradient(#fff,#fff) 0 100%/4px 26px,linear-gradient(#fff,#fff) 100% 100%/26px 4px,linear-gradient(#fff,#fff) 100% 100%/4px 26px;background-repeat:no-repeat}
+.scan-frame span{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s}
+.scanner{container-type:size}
+.scanner.cam-starting .scan-frame span{opacity:.9}
+.scanner.cam-off .scan-frame{display:none}
 .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:2000;display:grid;place-items:center;padding:20px}
 .lightbox img{max-width:100%;max-height:90vh;border-radius:18px;box-shadow:var(--shadow-lg)}
 
@@ -386,7 +397,6 @@ html[data-glass=off] .modal-bg{-webkit-backdrop-filter:none;backdrop-filter:none
 /* inventory check session */
 .ic-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
 .ic-cam{display:grid;gap:8px}
-.ic-cam .scanner{min-height:300px}
 .ic-side{display:grid;gap:10px;min-width:0}
 .ic-card{border-radius:20px;padding:14px;background:var(--glass);box-shadow:var(--shadow);display:grid;gap:12px;min-height:200px;align-content:start}
 .ic-empty{display:grid;justify-items:center;align-content:center;gap:8px;min-height:170px;text-align:center;color:var(--ink-3)}
@@ -413,7 +423,7 @@ html[data-glass=off] .modal-bg{-webkit-backdrop-filter:none;backdrop-filter:none
 .c-gold{color:var(--t-gold)}
 @media (max-width:760px){
   .ic-layout{grid-template-columns:minmax(0,1fr)}
-  .ic-cam .scanner{min-height:0;max-height:38vh}
+  .ic-cam .scanner{max-height:38vh}
   .ic-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ic-stock{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -496,6 +506,7 @@ html[data-glass=off] .modal-bg{-webkit-backdrop-filter:none;backdrop-filter:none
 /* ---------------- responsive ---------------- */
 @media (max-width:1180px){
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3 > :last-child:nth-child(odd){grid-column:1/-1}
   .g-7-5{grid-template-columns:minmax(0,1fr)}
   .map-layout{grid-template-columns:minmax(0,1fr);height:auto}
   #bigMap{height:60vh}
@@ -621,7 +632,8 @@ td > svg,.hint-box svg,.warn-box svg,.list-item svg{width:15px;height:15px;strok
 .modal-bg + .modal-bg{background:rgba(5,14,40,.5)}
 /* inventory check on phones: when an item is shown, shrink the (paused) camera so the actions fit */
 @media (max-width:760px){
-  .ic-layout.has-item .ic-cam .scanner{max-height:96px;min-height:0;overflow:hidden}
+  .ic-layout.has-item .ic-cam .scanner{max-height:96px}
+  .ic-layout.has-item .scan-frame{display:none}
   .ic-layout.has-item .ic-cam .inline{display:none}
   .ic-layout.has-item .ic-cam #icMsg{display:none}
   .ic-card{padding:12px}

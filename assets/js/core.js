@@ -285,9 +285,29 @@
     return q.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
   };
   T.qrText = (id) => 'TALA:' + id;
+  /* Camera scanning. The box has a fixed size before the camera starts and the video only fills it
+   * (object-fit: cover), so the sheet never jumps when a phone's tall portrait camera stream arrives.
+   * TALA draws its own viewfinder; the whole frame is decoded, so codes anywhere in view are read. */
+  T.startCamera = function (elId, onDecode) {
+    const box = document.getElementById(elId);
+    box.classList.add('scanner', 'cam-starting');
+    const scanner = new Html5Qrcode(elId, { verbose: false });
+    const ov = document.createElement('div'); ov.className = 'scan-frame'; ov.innerHTML = '<i></i><span>Starting camera…</span>';
+    box.appendChild(ov);
+    let stopped = false, starting = true;
+    const ctl = {
+      scanner,
+      started: scanner.start({ facingMode: 'environment' }, { fps: 10, disableFlip: false }, (t) => { if (!stopped) onDecode(t); }, () => { })
+        .then(() => { starting = false; box.classList.remove('cam-starting'); if (!box.contains(ov)) box.appendChild(ov); if (stopped) return scanner.stop().catch(() => { }); })
+        .catch((e) => { starting = false; box.classList.remove('cam-starting'); box.classList.add('cam-off'); throw e; }),
+      async stop() { stopped = true; if (starting) return; try { if (scanner.isScanning) await scanner.stop(); } catch (e) { } }
+    };
+    return ctl;
+  };
   T.openScanner = function (onResult, title = 'Scan barcode or QR code') {
-    let scanner = null, done = false;
-    const stop = async () => { try { if (scanner && scanner.isScanning) await scanner.stop(); } catch (e) { } };
+    if (document.getElementById('qrReader')) return;            // already open (double tap)
+    let cam = null, done = false;
+    const stop = async () => { if (cam) await cam.stop(); };
     const m = T.modal({
       title,
       body: `<div id="qrReader" class="scanner"></div><div class="tiny muted" id="qrMsg">Point the camera at a TALA QR label, an ISBN barcode, or any QR code.</div>
@@ -296,13 +316,13 @@
     });
     const finish = async (text) => { if (done) return; done = true; await stop(); m.close(); onResult(String(text).trim()); };
     if (!window.Html5Qrcode) { $('#qrMsg', m.el).textContent = 'Scanner library failed to load. Check your connection.'; return; }
-    scanner = new Html5Qrcode('qrReader', { verbose: false });
-    scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => ({ width: Math.max(120, Math.min(w * 0.85, 320)), height: Math.max(80, Math.min(h * 0.6, 200)) }) }, finish, () => { })
-      .catch(() => { $('#qrMsg', m.el).innerHTML = '<b>Camera not available.</b> Allow camera access, or use “Scan from a photo instead”.'; });
+    cam = T.startCamera('qrReader', finish);
+    cam.started.catch(() => { $('#qrMsg', m.el).innerHTML = '<b>Camera not available.</b> Allow camera access, or use “Scan from a photo instead”.'; });
     $('#qrFile', m.el).onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
       await stop();
-      try { finish(await scanner.scanFile(file, false)); } catch (err) { $('#qrMsg', m.el).innerHTML = '<b>No code found in that photo.</b> Try a sharper, closer shot.'; }
+      try { finish(await cam.scanner.scanFile(file, false)); }
+      catch (err) { $('#qrMsg', m.el).innerHTML = '<b>No code found in that photo.</b> Try a sharper, closer shot.'; }
     };
   };
 

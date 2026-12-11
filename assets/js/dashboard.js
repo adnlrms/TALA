@@ -28,7 +28,8 @@
 
     const alerts = [];
     if (t.overdue) alerts.push(`<a class="alert bad" href="#/transactions?status=overdue">${icon('alert')}<span><b>${fmt(t.overdue)}</b> overdue loan${t.overdue > 1 ? 's' : ''}</span></a>`);
-    if (t.unserviceable) alerts.push(`<a class="alert warn" href="#/inventory?condition=unserviceable">${icon('alert')}<span><b>${fmt(t.unserviceable)}</b> unserviceable for repair / disposal</span></a>`);
+    const fd = Math.min(t.forDisposal || 0, t.unserviceable || 0), toRepair = (t.unserviceable || 0) - fd;
+    if (toRepair > 0) alerts.push(`<a class="alert warn" href="#/inventory?condition=unserviceable">${icon('alert')}<span><b>${fmt(toRepair)}</b> unserviceable cop${toRepair > 1 ? 'ies' : 'y'} awaiting repair or a disposal decision</span></a>`);
     if (t.forDisposal) alerts.push(`<a class="alert warn" href="#/inventory?condition=fordisposal">${icon('trash')}<span><b>${fmt(t.forDisposal)}</b> cop${t.forDisposal > 1 ? 'ies' : 'y'} marked for disposal</span></a>`);
     if (t.unverified) alerts.push(`<a class="alert info" href="#/inventory?condition=unverified">${icon('clip')}<span><b>${fmt(t.unverified)}</b> item${t.unverified > 1 ? 's' : ''} not physically counted in ${d.verifyDays} days</span></a>`);
     if (admin && t.schools - t.reporting > 0) alerts.push(`<a class="alert bad" href="#/reports?r=compliance">${icon('school')}<span><b>${fmt(t.schools - t.reporting)}</b> school${t.schools - t.reporting > 1 ? 's' : ''} not yet reporting</span></a>`);
@@ -48,7 +49,7 @@
       </div>
       <div class="grid g3">
         <div class="card"><div class="card-head"><div><h3>Condition</h3></div></div><div class="chart-box sm"><canvas id="cCond"></canvas></div>
-          <div class="list mt8"><div class="list-item"><span>Available</span><b>${fmt(t.available)}</b></div><div class="list-item"><span>On loan / issued</span><b>${fmt(t.onLoan)}</b></div><div class="list-item"><span>Unserviceable</span><b class="c-red">${fmt(t.unserviceable)}</b></div></div></div>
+          <div class="list mt8"><div class="list-item"><span>Available</span><b>${fmt(t.available)}</b></div><div class="list-item"><span>On loan / issued</span><b>${fmt(t.onLoan)}</b></div><div class="list-item"><span>Unserviceable</span><b class="c-red">${fmt(t.unserviceable)}</b></div>${t.forDisposal ? `<div class="list-item"><span>&nbsp;&nbsp;of which for disposal</span><b class="c-red">${fmt(t.forDisposal)}</b></div>` : ''}</div></div>
         <div class="card"><div class="card-head"><div><h3>Source / funding</h3></div></div><div class="chart-box"><canvas id="cSource"></canvas></div></div>
         <div class="card"><div class="card-head"><div><h3>Transactions · last 30 days</h3></div><a class="btn sm" href="#/transactions">View</a></div>
           <div class="list">${Object.keys(T.TXN).map((k) => `<div class="list-item"><span><span class="pill ${T.TXN[k].cls}">${T.TXN[k].label}</span></span><b>${fmt(tx[k] || 0)}</b></div>`).join('')}</div>

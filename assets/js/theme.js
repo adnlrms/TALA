@@ -19,6 +19,15 @@
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#050c22' : '#e9f0fb';
 })();
 
+/* Never let the sign-in form submit natively: that would put the username and password in the address bar
+ * (and browser history). TALA's own handler sends them privately to the server instead. */
+document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'loginForm') e.preventDefault(); }, true);
+(function () {
+  if (/[?&](username|password)=/i.test(location.search)) {
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+  }
+})();
+
 /* If TALA's own scripts fail to load (e.g. files missing from the upload), say so instead of loading forever. */
 window.addEventListener('load', function () {
   setTimeout(function () {

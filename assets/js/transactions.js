@@ -201,7 +201,7 @@
   /* ------------------------- inventory check session ------------------------- */
   T.inventoryCheck = function () {
     const tally = new Map();   // ResourceID → {title, school, status, qty, remarks, at}
-    let scanner = null, paused = false, current = null, lastCode = '', lastAt = 0;
+    let scanner = null, cam = null, paused = false, current = null, lastCode = '', lastAt = 0;
     const m = T.modal({
       title: 'Inventory check', size: 'wide',
       body: `<div class="ic-layout">
@@ -217,7 +217,7 @@
           </div>
         </div>`,
       foot: `<button class="btn" id="icExport">${icon('excel')} Export checklist</button><button class="btn primary" data-close>Finish</button>`,
-      onClose: async () => { try { if (scanner && scanner.isScanning) await scanner.stop(); } catch (e) { } }
+      onClose: async () => { if (cam) await cam.stop(); }
     });
     const el = (s) => $(s, m.el);
     const STATUS = { ok: ['In order', 'ok'], damage: ['Damaged', 'bad'], disposal: ['For disposal', 'warn'], repair: ['Repaired', 'ok'], unflag: ['Disposal flag removed', ''], seen: ['Viewed', 'info'] };
@@ -285,8 +285,7 @@
     el('#icGo').onclick = () => { const v = el('#icId').value.trim(); if (v) { el('#icId').value = ''; show(v); } };
     el('#icId').onkeydown = (e) => { if (e.key === 'Enter') el('#icGo').click(); };
     if (!window.Html5Qrcode) { el('#icMsg').textContent = 'Scanner library failed to load. Type item IDs instead.'; return; }
-    scanner = new Html5Qrcode('icReader', { verbose: false });
-    scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => { const s = Math.max(120, Math.min(w, h) * 0.7); return { width: s, height: s }; } }, (text) => {
+    cam = T.startCamera('icReader', (text) => {
       if (current) return;                                   // a card is open: finish it first
       if (text === lastCode && Date.now() - lastAt < 2500) return; // ignore the same label held in view
       lastCode = text; lastAt = Date.now();
@@ -295,7 +294,9 @@
       if (navigator.vibrate) navigator.vibrate(60);
       el('#icMsg').textContent = 'Label read. Mark the item, then press "Scan next".';
       show(text);
-    }, () => { }).catch(() => { el('#icMsg').innerHTML = '<b>Camera not available.</b> Allow camera access, or type item IDs below.'; });
+    });
+    scanner = cam.scanner;
+    cam.started.catch(() => { el('#icMsg').innerHTML = '<b>Camera not available.</b> Allow camera access, or type item IDs below.'; });
   };
 
   /* 2 × 2 inch QR labels (3 columns × 5 rows = 15 per A4 sheet). The QR holds "TALA:<Item ID>". */
