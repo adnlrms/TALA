@@ -1,7 +1,7 @@
 /* ===== TALA FRONTEND CONFIG — edit this file only ===== */
 window.TALA_CONFIG = {
   // Paste your Apps Script Web App URL (ends with /exec)
-  API_URL: 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwolXL0yvZEO66QcT14nnrLkA-Od8NC5P7ceNCXUfHMJUr_Q7A5e9UxFBMFeLSS2_t3/exec',
 
   APP_NAME: 'TALA',
   APP_FULL: 'Tracking and Administration of Learning Assets',
