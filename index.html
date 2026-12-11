@@ -2,44 +2,54 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Security: only TALA's own files + the listed services may load or be contacted. No inline scripts. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdn.jsdelivr.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://openlibrary.org; media-src 'self' blob: mediastream:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>LR Inventory · Learning Resources Inventory System</title>
-  <meta name="theme-color" content="#0d2b45" />
+  <title>TALA · Tracking and Administration of Learning Assets</title>
+  <meta name="description" content="TALA — Learning Resource Inventory System. Every Resource. Accounted For." />
+  <meta name="theme-color" content="#0a2a66" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="icon" href="assets/img/tala-logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
   <link rel="stylesheet" href="assets/style.css" />
+  <script src="assets/js/theme.js"></script>
 </head>
 <body>
   <!-- LOGIN -->
   <section id="login" class="login hidden">
-    <div class="login-art">
+    <div class="login-art" id="loginArt">
       <div class="login-art-inner">
-        <div class="brand-mark big">LR</div>
-        <h1 id="loginTitle">LR Inventory</h1>
-        <p id="loginSub">Learning Resources Inventory System</p>
+        <img src="assets/img/tala-logo.png" alt="TALA logo" class="login-logo" />
+        <h1><span id="loginTitle">TALA</span></h1>
+        <p class="login-full" id="loginFull">Tracking and Administration of Learning Assets</p>
+        <p class="login-tag" id="loginTag">Every Resource. Accounted For.</p>
         <ul class="login-points">
-          <li>Every school's learning resources in one place</li>
-          <li>Snap a photo or scan a barcode to add items</li>
-          <li>Division-wide dashboard and school map</li>
+          <li>Resource registration and cataloguing</li>
+          <li>Inventory monitoring, issuance, borrowing and transfers</li>
+          <li>QR code and barcode identification</li>
+          <li>Inventory reports and accountability records</li>
         </ul>
       </div>
+      <div class="login-stripe"></div>
     </div>
     <div class="login-panel">
       <form id="loginForm" class="login-card" autocomplete="on">
+        <img src="assets/img/tala-logo.png" alt="" class="login-logo-sm" />
         <div class="eyebrow" id="loginDivision">Schools Division</div>
         <h2>Sign in</h2>
-        <p class="muted">Use the account issued by the Division LRMS. School accounts use the School ID as username.</p>
+        <p class="muted" id="loginSub">Learning Resource Inventory System</p>
         <label>Username<input name="username" autocomplete="username" required /></label>
         <label>Password
           <div class="pw"><input name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" aria-label="Show password">Show</button></div>
         </label>
         <button class="btn primary block" type="submit">Sign in</button>
         <p class="login-err" id="loginErr"></p>
+        <p class="tiny muted">School accounts use the School ID as username. Forgot your password? Contact the Division LRMS.</p>
         <p class="tiny muted" id="loginCredit"></p>
       </form>
     </div>
@@ -49,11 +59,12 @@
   <section id="app" class="app hidden">
     <aside class="sidebar" id="sidebar">
       <div class="side-brand">
-        <div class="brand-mark">LR</div>
-        <div><strong id="sideTitle">LR Inventory</strong><span id="sideSub">SDO</span></div>
+        <img src="assets/img/tala-logo.png" alt="TALA" class="side-logo" />
+        <div><strong id="sideTitle">TALA</strong><span id="sideSub">Learning Resource Inventory System</span></div>
       </div>
       <nav id="nav"></nav>
       <div class="side-foot">
+        <div class="theme-ctl" id="themeCtl"></div>
         <div class="me" id="meBox"></div>
         <button class="btn ghost-light block" id="btnLogout">Sign out</button>
       </div>
@@ -68,16 +79,26 @@
       <div id="view" class="view"></div>
       <footer class="foot tiny muted" id="footCredit"></footer>
     </main>
+    <nav class="tabbar" id="tabbar" aria-label="Quick navigation"></nav>
   </section>
 
-  <div id="boot" class="boot"><div class="spinner"></div></div>
+  <div id="printArea" class="print-area"></div>
+  <div id="boot" class="boot"><div class="boot-star"><img src="assets/img/tala-logo.png" alt="" class="boot-logo" /><i></i><i></i><i></i><i></i></div><div class="spinner" role="status" aria-label="Loading"></div><div class="boot-tag">Every Resource. Accounted For.</div></div>
   <div id="modalRoot"></div>
   <div id="toasts" class="toasts"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
   <script src="config.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+  <script src="assets/js/inventory.js"></script>
+  <script src="assets/js/transactions.js"></script>
+  <script src="assets/js/reports.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
